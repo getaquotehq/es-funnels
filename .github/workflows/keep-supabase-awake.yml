@@ -1,0 +1,43 @@
+# Supabase pauses free-tier projects after about a week without activity.
+# If this project pauses, funnel leads stop reaching QuoteLeadsHQ.
+# Every 3 days this sends a request to the project's database API so it
+# counts as active. It only reads: anon can't select from `leads`, so the
+# request is refused by the database (HTTP 401/403), which still counts as
+# activity and proves the project is up. No lead is created or forwarded.
+# The URL and publishable key are already public in index.html.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "41 21 */3 * *"   # every 3 days, early morning Sydney time
+  workflow_dispatch: {}
+
+permissions:
+  actions: write   # lets the job re-enable itself (see last step)
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the Supabase database API
+        run: |
+          URL="https://axjbalzirbdhfuutmmuw.supabase.co"
+          KEY="sb_publishable_oQszca0Qlh5_usNW9WNaYg_wsja7QXL"
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/leads?select=id&limit=1" \
+              -H "apikey: $KEY")
+            echo "Attempt $i: HTTP $code"
+            case "$code" in 200|401|403) exit 0 ;; esac
+            sleep 20
+          done
+          echo "::error::Supabase did not answer. The project may be paused: restore it in the Supabase dashboard."
+          exit 1
+
+      # Public repos have scheduled workflows switched off after 60 days with
+      # no commits. Re-enabling it on every run keeps the schedule alive.
+      - name: Keep this schedule switched on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/keep-supabase-awake.yml/enable"
