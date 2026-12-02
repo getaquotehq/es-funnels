@@ -1,9 +1,8 @@
 # Supabase pauses free-tier projects after about a week without activity.
 # If this project pauses, funnel leads stop reaching QuoteLeadsHQ.
-# Every 3 days this sends a request to the project's database API so it
-# counts as active. It only reads: anon can't select from `leads`, so the
-# request is refused by the database (HTTP 401/403), which still counts as
-# activity and proves the project is up. No lead is created or forwarded.
+# Every 3 days this calls public.keepalive(), a tiny function that just
+# returns 1 (no lead data), so the database does a real read and the
+# project counts as active. Nothing is written and no lead is forwarded.
 # The URL and publishable key are already public in index.html.
 name: Keep Supabase awake
 
@@ -20,15 +19,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Ping the Supabase database API
+      - name: Call keepalive() in the Supabase database
         run: |
           URL="https://axjbalzirbdhfuutmmuw.supabase.co"
           KEY="sb_publishable_oQszca0Qlh5_usNW9WNaYg_wsja7QXL"
           for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/leads?select=id&limit=1" \
-              -H "apikey: $KEY")
+            code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$URL/rest/v1/rpc/keepalive" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
             echo "Attempt $i: HTTP $code"
-            case "$code" in 200|401|403) exit 0 ;; esac
+            [ "$code" = "200" ] && exit 0
             sleep 20
           done
           echo "::error::Supabase did not answer. The project may be paused: restore it in the Supabase dashboard."
