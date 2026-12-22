@@ -214,6 +214,8 @@
   .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
   .tiles.list{grid-template-columns:1fr;gap:10px}
   @media(min-width:700px){.tiles.quad{grid-template-columns:repeat(4,1fr)}.tiles.quad .tile{min-height:150px}}
+  .tiles.three .tile:last-child{grid-column:1/-1}
+  @media(min-width:700px){.tiles.quad.three{grid-template-columns:repeat(3,1fr)}.tiles.three .tile:last-child{grid-column:auto}}
   .tile{
     position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
     min-height:128px;padding:18px 12px;border:2px solid var(--line);border-radius:16px;background:#fff;
@@ -472,11 +474,10 @@ src="https://www.facebook.com/tr?id=1008923305193180&ev=PageView&noscript=1"
           <div class="q" data-q="bill_range">
             <div class="q-kicker">Your power bill</div>
             <h4 tabindex="-1">What's your average quarterly electricity bill?</h4>
-            <div class="tiles quad">
-              <button type="button" class="tile" data-value="Under $300"><span class="tick-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="ti money">$</span>Under $300</button>
-              <button type="button" class="tile" data-value="$300 to $600"><span class="tick-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="ti money">$$</span>$300 to $600</button>
-              <button type="button" class="tile" data-value="$600 to $1,000"><span class="tick-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="ti money">$$$</span>$600 to $1,000</button>
-              <button type="button" class="tile" data-value="Over $1,000"><span class="tick-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="ti money">$$$$</span>Over $1,000</button>
+            <div class="tiles quad three">
+              <button type="button" class="tile" data-value="$300 to $600"><span class="tick-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="ti money">$</span>$300 to $600</button>
+              <button type="button" class="tile" data-value="$600 to $1,000"><span class="tick-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="ti money">$$</span>$600 to $1,000</button>
+              <button type="button" class="tile" data-value="Over $1,000"><span class="tick-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="ti money">$$$</span>Over $1,000</button>
             </div>
           </div>
 
